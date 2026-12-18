@@ -53,24 +53,20 @@ jobs:
           gradle-version: '8.9'
 
       
+      
       - name: 修复 Java 编译版本
         working-directory: ${{ env.ANDROID_PROJECT }}
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("app/build.gradle.kts")
-          s = p.read_text()
-          s = s.replace(
-              "android {",
-              """android {
-                  compileOptions {
-                      sourceCompatibility = JavaVersion.VERSION_17
-                      targetCompatibility = JavaVersion.VERSION_17
-                  }""",
-              1
-          )
-          p.write_text(s)
-          PY
+          cat >> app/build.gradle.kts <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+          EOF
+
 
       - name: 编译 APK
         working-directory: ${{ env.ANDROID_PROJECT }}
