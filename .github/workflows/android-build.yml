@@ -60,7 +60,6 @@ jobs:
         working-directory: ${{ env.ANDROID_PROJECT }}
         run: |
           sed -i '/android {/a\    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }' app/build.gradle.kts
-
               
 
 
