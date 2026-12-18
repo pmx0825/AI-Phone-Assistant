@@ -42,7 +42,7 @@ jobs:
           java-version: '17'
 
       - name: 设置安卓环境
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: 安装安卓编译工具
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
