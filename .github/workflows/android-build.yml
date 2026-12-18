@@ -55,14 +55,11 @@ jobs:
       
       
       
+      
       - name: 修复 Java 编译版本
         working-directory: ${{ env.ANDROID_PROJECT }}
         run: |
-          sed -i '/^android[[:space:]]*{/a\
-              compileOptions {\
-                  sourceCompatibility = JavaVersion.VERSION_17\
-                  targetCompatibility = JavaVersion.VERSION_17\
-              }' app/build.gradle.kts
+          sed -i '/android {/a\    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }' app/build.gradle.kts
 
               
 
