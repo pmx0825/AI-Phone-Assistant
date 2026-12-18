@@ -1,0 +1,65 @@
+
+name: Android APK 云端编译
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/android-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下载仓库文件
+        uses: actions/checkout@v4
+
+      - name: 解压安卓项目
+        shell: bash
+        run: |
+          mkdir -p extracted
+          ZIP_FILE=$(find . -maxdepth 1 -name '*.zip' -print -quit)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "没有找到源码压缩包"
+            exit 1
+          fi
+          unzip -q "$ZIP_FILE" -d extracted
+          SRC=$(find "$GITHUB_WORKSPACE/extracted" -name settings.gradle.kts -printf '%h\n' | head -n 1)
+          if [ -z "$SRC" ]; then
+            echo "没有找到安卓项目配置文件"
+            exit 1
+          fi
+          echo "ANDROID_PROJECT=$SRC" >> "$GITHUB_ENV"
+
+      - name: 设置 Java 环境
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 设置安卓环境
+        uses: android-actions/setup-android@v3
+
+      - name: 安装安卓编译工具
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: 设置 Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: 编译 APK
+        working-directory: ${{ env.ANDROID_PROJECT }}
+        run: gradle --no-daemon assembleDebug
+
+      - name: 保存 APK 安装包
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI手机助手安装包
+          path: ${{ env.ANDROID_PROJECT }}/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
