@@ -54,18 +54,17 @@ jobs:
 
       
       
+      
       - name: 修复 Java 编译版本
         working-directory: ${{ env.ANDROID_PROJECT }}
         run: |
-          cat >> app/build.gradle.kts <<'EOF'
+          sed -i '/^android[[:space:]]*{/a\
+              compileOptions {\
+                  sourceCompatibility = JavaVersion.VERSION_17\
+                  targetCompatibility = JavaVersion.VERSION_17\
+              }' app/build.gradle.kts
 
-          android {
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-          }
-          EOF
+              
 
 
       - name: 编译 APK
